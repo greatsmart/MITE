@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { getSettings } from '@/lib/shop';
 import { waLink } from '@/lib/whatsapp';
@@ -8,6 +9,7 @@ export async function Footer() {
     <footer className="foot">
       <p className="display">Beyond the ordinary</p>
       <div className="foot-cols">
+        <Image src="/brand/badge.webp" alt="MITE ORIGINALS" width={560} height={544} sizes="140px" />
         <div>
           <p>MITE ORIGINALS is an independent unisex streetwear label based in Kano, Nigeria.</p>
           <a href={waLink(whatsapp)} style={{ textDecoration: 'underline', marginTop: 8 }}>Message us on WhatsApp</a>

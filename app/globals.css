@@ -92,14 +92,26 @@ h3 { font-size: var(--text); font-weight: 650; line-height: 1.35; }
 .top-over { position: absolute; inset-inline: 0; z-index: 5; }
 .top-over[data-tone='dark'] { color: #fff; }
 .wordmark { font-stretch: 125%; font-weight: 850; letter-spacing: -0.03em; line-height: 0.92; text-decoration: none; font-size: 1.125rem; padding-block: 8px; }
-.wordmark span { display: block; }
+.wordmark { display: flex; align-items: center; gap: 10px; }
+.wordmark-name span { display: block; }
+.mark { height: 40px; width: auto; flex: none; }
 .top nav ul { display: flex; gap: clamp(14px, 2.4vw, 32px); }
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 550; white-space: nowrap; }
 .top nav a:hover, .top nav a[aria-current='page'] { text-decoration: underline; }
-@media (max-width: 460px) { .top nav .roomy { display: none; } }
+@media (max-width: 460px) {
+  .top { gap: 10px; }
+  .top nav .roomy { display: none; }
+  .top nav ul { gap: 12px; }
+  .wordmark { font-size: 0.78rem; gap: 7px; }
+  .mark { height: 36px; }
+}
+@media (max-width: 380px) { .top nav ul { gap: 8px; } .wordmark { font-size: 0.72rem; } }
+/* No room for the name on the smallest phones, so the monogram stands alone. */
+@media (max-width: 350px) { .wordmark-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .foot { background: var(--ink); color: var(--cotton); padding: clamp(48px, 7vw, 96px) var(--gutter) 32px; display: grid; gap: 48px; }
 .foot .display { font-size: clamp(2rem, 8.6vw, 8.5rem); line-height: 0.9; letter-spacing: -0.045em; }
 .foot-cols { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.foot-cols img { width: 140px; }
 .foot a { display: inline-block; padding-block: 6px; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
 .foot :focus-visible { outline-color: var(--cotton); }

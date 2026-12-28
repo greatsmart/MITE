@@ -3,6 +3,7 @@ import { getMember, isOwner } from '@/lib/supabase-server';
 import { getSettings } from '@/lib/shop';
 import { skyAt } from '@/lib/sky';
 import { readBag } from '@/lib/bag';
+import { Mark } from './Mark';
 import { TopBar } from './TopBar';
 
 export async function Header() {
@@ -12,7 +13,7 @@ export async function Header() {
     <>
       {settings.notice && <p className="notice">{settings.notice}</p>}
       <TopBar tone={skyAt(new Date()).tone}>
-        <Link className="wordmark" href="/"><span>MITE </span><span>ORIGINALS</span></Link>
+        <Link className="wordmark" href="/"><Mark /><span className="wordmark-name"><span>MITE </span><span>ORIGINALS</span></span></Link>
         <nav aria-label="Main">
           <ul>
             <li><Link href="/collection">Collection</Link></li>
