@@ -1,0 +1,74 @@
+# MITE ORIGINALS
+
+The online store for MITE ORIGINALS, an independent unisex streetwear label from Kano, Nigeria.
+
+Visitors see up to 8 preview pieces. Members sign in to see the full collection, sizes and stock, and to order with delivery details. The site saves each order, then opens WhatsApp with the order typed out. Payment is agreed in the chat; the site takes none.
+
+Built with Next.js and Supabase, hosted on Vercel. Every push to `main` goes live.
+
+## Run the store
+
+Sign in with the owner account and open **Owner**:
+
+- **Orders**: mark each one paid, sent and delivered. Stock goes down when you mark an order paid, and comes back if you cancel a paid order.
+- **Pieces**: add pieces and photos, change prices and stock, and choose the 8 open to visitors.
+- **Delivery and store text**: delivery fees, the WhatsApp number, payment and return wording, and the notice bar.
+
+### Before launch
+
+1. Replace the sample pieces, prices and delivery fees, then clear the notice bar.
+2. Replace the opening image (`public/samples/hero-*.webp`, used in `app/page.tsx`) and the link preview image (`public/og.jpg`).
+3. Check the size guide in `components/SizeTable.tsx`. Its measurements are samples.
+4. Have the privacy and terms pages checked.
+5. Add your domain in Vercel and set `NEXT_PUBLIC_SITE_URL` to it.
+6. Turn on order emails and email codes (below).
+7. Move Vercel and Supabase to their paid plans. Vercel's free plan doesn't cover commercial sites, and Supabase's free plan pauses when idle and keeps no backups.
+
+### Order emails
+
+Set `SMTP_USER`, `SMTP_PASSWORD` and `ORDER_ALERT_EMAIL` in Vercel, then redeploy. With Gmail, the password is an [app password](https://support.google.com/accounts/answer/185833), not your normal one. Until then the store sends no email.
+
+### Sign-in codes by email
+
+Members use an email and password for now, because codes need an email sender. To switch:
+
+1. In Supabase, open Authentication, then Emails, and add the same SMTP details.
+2. In the "Magic link" and "Confirm signup" templates, show the code with `{{ .Token }}`.
+3. Set `NEXT_PUBLIC_EMAIL_CODES` to `on` in Vercel and redeploy.
+4. Delete the `join` function in Supabase, so accounts can only be made by someone who can read the email.
+
+Accounts made before the switch never proved they own their email address.
+
+### Google sign-in
+
+Turn on Google under Authentication, then Providers, in Supabase. Add `https://<your domain>/auth/callback` to the redirect URLs, then set `NEXT_PUBLIC_GOOGLE_SIGN_IN` to `on` in Vercel.
+
+### A new owner code
+
+Run this in the Supabase SQL editor with a long random code. The code works once, at `/owner/setup`, and expires after 30 days.
+
+```sql
+insert into private.owner_codes (code_hash)
+values (encode(extensions.digest('YOUR-CODE', 'sha256'), 'hex'));
+```
+
+## Develop
+
+You need Node.js 22, Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-development).
+
+```sh
+npm install
+supabase start              # database, sign-in and sample pieces
+cp .env.example .env.local  # use the URL and publishable key that supabase start prints
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests. Add `SUPABASE_SERVICE_ROLE_KEY` from `supabase start` to also test the database rules |
+| `npm run typecheck` | Checks types |
+| `node scripts/draw-samples.cjs` | Redraws the sample garments |
+
+## Where the rules live
+
+`supabase/migrations/` decides who can see which pieces, what an order costs, and when stock changes. The site reads everything through the visitor's own session, so a mistake in a page can't show hidden pieces or someone else's order. Never put a Supabase secret key in the site.
