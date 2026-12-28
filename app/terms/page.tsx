@@ -11,7 +11,7 @@ export default async function Terms() {
     <div className="page prose stack">
       <h1>Terms</h1>
       <h2>Orders</h2>
-      <p>Placing an order here tells us what you’d like to buy. It’s confirmed once we agree payment with you on WhatsApp and the payment arrives. A piece isn’t held for you before then, so it can sell out first.</p>
+      <p>Placing an order here tells us what you’d like to buy. It’s confirmed once we agree payment with you on WhatsApp and the payment arrives. A piece isn’t held for you before then, so it can sell out first. You can cancel it yourself until we mark it paid.</p>
       <h2>Prices</h2>
       <p>Prices are in naira. The delivery fee is shown before you order, and the total on your order is what you pay.</p>
       <h2>Payment</h2>

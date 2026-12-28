@@ -4,8 +4,8 @@ import { STATUS_WORDS, type Order, type OrderStatus } from '@/lib/types';
 
 export const Status = ({ status }: { status: OrderStatus }) => <span className="status" data-status={status}>{STATUS_WORDS[status]}</span>;
 
-export function Track({ order }: { order: Order }) {
-  if (order.status === 'cancelled') return <p className="message">Cancelled {order.cancelled_at && kanoStamp(order.cancelled_at)}.</p>;
+export function Track({ order, forOwner = false }: { order: Order; forOwner?: boolean }) {
+  if (order.status === 'cancelled') return <p className="message">Cancelled {forOwner && order.cancelled_by_customer && 'by the customer '}{order.cancelled_at && kanoStamp(order.cancelled_at)}.</p>;
   const steps: Array<[string, string | null]> = [['Placed', order.created_at], ['Paid', order.paid_at], ['Sent', order.sent_at], ['Delivered', order.delivered_at]];
   return (
     <ol className="track">

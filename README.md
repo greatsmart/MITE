@@ -10,7 +10,7 @@ Built with Next.js and Supabase, hosted on Vercel. Every push to `main` goes liv
 
 Sign in with the owner account and open **Owner**:
 
-- **Orders**: mark each one paid, sent and delivered. Stock goes down when you mark an order paid, and comes back if you cancel a paid order.
+- **Orders**: mark each one paid, sent and delivered. Stock goes down when you mark an order paid, and comes back if you cancel a paid order. Customers can cancel their own order until you mark it paid.
 - **Pieces**: add pieces and photos, change prices and stock, and choose the 8 open to visitors.
 - **Delivery and store text**: delivery fees, the WhatsApp number, payment and return wording, and the notice bar.
 

@@ -63,6 +63,20 @@ export async function placeOrder(_: Result, form: FormData): Promise<Result> {
   redirect(`/orders/${number}?send=1`);
 }
 
+export async function cancelOrder(_: Result, form: FormData): Promise<Result> {
+  const number = String(form.get('number') ?? '');
+  const { error } = await (await db()).rpc('cancel_my_order', { p_number: number });
+  if (error) {
+    if (error.message === 'BAD_STEP') return { ok: false, text: 'This order has already moved on, so it can’t be cancelled here. Reload the page to see where it is, or message us on WhatsApp.' };
+    console.error('cancel_my_order', error.message);
+    return { ok: false, text: 'The order wasn’t cancelled. Try again in a moment.' };
+  }
+  const order = await getOrder(number);
+  if (order) after(() => emailOrder(order, 'cancelled'));
+  revalidatePath('/', 'layout');
+  return { ok: true, text: 'Order cancelled.' };
+}
+
 export async function removeAddress(form: FormData) {
   await (await db()).from('addresses').delete().eq('id', String(form.get('id') ?? ''));
   revalidatePath('/account');

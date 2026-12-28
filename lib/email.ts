@@ -18,7 +18,7 @@ const BODY: Record<OrderStatus, string> = {
   paid: 'We’ve received your payment and we’re getting your order ready.',
   sent: 'Your order has left us and is on its way to you.',
   delivered: 'Your order is marked as delivered. Tell us on WhatsApp if anything isn’t right.',
-  cancelled: 'This order is cancelled. If you didn’t expect that, message us on WhatsApp.',
+  cancelled: 'This order is cancelled. If you didn’t expect that, or you’ve already paid, message us on WhatsApp.',
 };
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -47,13 +47,14 @@ export async function emailOrder(order: Order, status: OrderStatus) {
       html: html(BODY[status], link, 'View your order'),
     }),
   ];
-  if (status === 'new' && ORDER_ALERT_EMAIL) {
+  const cancelled = status === 'cancelled' && order.cancelled_by_customer;
+  if ((status === 'new' || cancelled) && ORDER_ALERT_EMAIL) {
     const to = [order.full_name, order.phone, order.street, order.landmark && `Near ${order.landmark}`, `${order.city}, ${order.state}`, order.note && `Note: ${order.note}`].filter(Boolean) as string[];
     const owner = `${SITE_URL}/owner/orders/${order.number}`;
     jobs.push(mailer.sendMail({
-      from, to: ORDER_ALERT_EMAIL, subject: `New order ${order.number}, ${naira(order.total)}`,
+      from, to: ORDER_ALERT_EMAIL, subject: `${cancelled ? 'Cancelled by the customer: order' : 'New order'} ${order.number}, ${naira(order.total)}`,
       text: [...summary, '', ...to, '', owner].join('\n'),
-      html: html('A new order came in on the site.', owner, 'Open the order', to),
+      html: html(cancelled ? 'The customer cancelled this order on the site.' : 'A new order came in on the site.', owner, 'Open the order', to),
     }));
   }
   for (const result of await Promise.allSettled(jobs)) {

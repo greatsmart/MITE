@@ -81,6 +81,7 @@ export interface Order extends Omit<Address, 'id'> {
   sent_at: string | null;
   delivered_at: string | null;
   cancelled_at: string | null;
+  cancelled_by_customer: boolean;
   order_items: OrderItem[];
 }
 

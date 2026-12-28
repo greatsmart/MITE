@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { cancelOrder } from '@/app/actions';
+import { ActionForm } from '@/components/ActionForm';
 import { OpenWhatsApp } from '@/components/OpenWhatsApp';
 import { OrderLines, OrderSummary, Track } from '@/components/OrderParts';
 import { getOrder, getSettings } from '@/lib/shop';
@@ -30,7 +32,17 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
       </div>
       <Track order={order} />
       <div className="split">
-        <OrderLines order={order} />
+        <div className="stack">
+          <OrderLines order={order} />
+          {order.status === 'new' && (
+            <details className="fold"><summary>Cancel this order</summary><div>
+              <p style={{ marginBottom: 16 }}>Already paid? <a href={waLink(settings.whatsapp, `Hello, I’ve paid for order ${order.number} and I’d like to cancel it.`)}>Message us on WhatsApp</a> instead, so we can sort out your money. Cancelling can’t be undone, but you can order again any time.</p>
+              <ActionForm action={cancelOrder} label="Cancel order" button="button plain">
+                <input type="hidden" name="number" value={order.number} />
+              </ActionForm>
+            </div></details>
+          )}
+        </div>
         <aside className="panel"><OrderSummary order={order} /></aside>
       </div>
       <p style={{ marginTop: 40 }}><Link href="/account">All your orders</Link></p>

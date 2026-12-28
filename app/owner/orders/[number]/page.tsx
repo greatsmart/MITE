@@ -25,7 +25,7 @@ export default async function OwnerOrder({ params }: { params: Promise<{ number:
     <>
       <OwnerTabs />
       <div className="section-head"><h1>Order {order.number}</h1><Status status={order.status} /></div>
-      <Track order={order} />
+      <Track order={order} forOwner />
       <div className="split">
         <div className="stack">
           {step && (

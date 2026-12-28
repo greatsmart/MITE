@@ -21,6 +21,8 @@ export default async function Help() {
       <h2 id="payment">Payment</h2>
       <p>{settings.payment_note}</p>
       <p>This site never asks for your card or bank details.</p>
+      <h2 id="cancel">Cancelling an order</h2>
+      <p>You can cancel an order from its page in your account until we mark it paid. After that, <a href={waLink(settings.whatsapp, 'Hello, I’d like to cancel an order.')}>message us on WhatsApp</a>.</p>
       <h2 id="returns">Exchanges and returns</h2>
       <p>{settings.returns_note}</p>
       <h2 id="sizes">Size guide</h2>

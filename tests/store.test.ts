@@ -58,6 +58,26 @@ test('store rules', { skip: !service && 'needs a local Supabase' }, async (t) =>
     await says(b.client.from('addresses').insert({ ...address, phone: '08031234567', user_id: a.id }), /row-level security/);
   });
 
+  await t.test('customers cancel their own order, only before payment', async () => {
+    const item = { variant_id: hoodie!.id, quantity: 1 };
+    const [{ data: first }, { data: second }] = [await order([item]), await order([item])];
+    const cancel = (who: typeof a.client, number: string) => who.rpc('cancel_my_order', { p_number: number });
+    const see = async (number: string) => (await a.client.from('orders').select('status, cancelled_at, cancelled_by_customer').eq('number', number).single()).data!;
+    await says(cancel(visitor, first), /permission denied/);
+    await says(cancel(b.client, first), /NOT_FOUND/);
+    assert.equal((await see(first)).status, 'new');
+    assert.equal((await cancel(a.client, first)).error, null);
+    const done = await see(first);
+    assert.deepEqual([done.status, done.cancelled_by_customer, Boolean(done.cancelled_at)], ['cancelled', true, true]);
+    await says(cancel(a.client, first), /BAD_STEP/);
+    for (const status of ['paid', 'sent', 'delivered']) {
+      assert.equal((await admin.from('orders').update({ status }).eq('number', second)).error, null);
+      await says(cancel(a.client, second), /BAD_STEP/);
+    }
+    const { data: after } = await a.client.from('variants').select('stock').eq('id', hoodie!.id).single();
+    assert.equal(after!.stock, hoodie!.stock);
+  });
+
   await t.test('bad orders are refused', async () => {
     const item = { variant_id: hoodie!.id, quantity: 1 };
     await says(order([]), /EMPTY_BAG/);
