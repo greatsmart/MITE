@@ -3,7 +3,9 @@ import { getMember, isOwner } from '@/lib/supabase-server';
 import { getSettings } from '@/lib/shop';
 import { skyAt } from '@/lib/sky';
 import { readBag } from '@/lib/bag';
+import { waLink } from '@/lib/whatsapp';
 import { Mark } from './Mark';
+import { PhoneTabs } from './PhoneTabs';
 import { TopBar } from './TopBar';
 
 export async function Header() {
@@ -14,16 +16,18 @@ export async function Header() {
       {settings.notice && <p className="notice">{settings.notice}</p>}
       <TopBar tone={skyAt(new Date()).tone}>
         <Link className="wordmark" href="/"><Mark /><span className="wordmark-name"><span>MITE </span><span>ORIGINALS</span></span></Link>
+        <a className="top-chat" href={waLink(settings.whatsapp)}>Chat with us</a>
         <nav aria-label="Main">
           <ul>
-            <li><Link href="/collection">Collection</Link></li>
-            <li className="roomy"><Link href="/about">About</Link></li>
-            {owner && <li className="roomy"><Link href="/owner">Owner</Link></li>}
+            <li><Link href="/collection">Shop</Link></li>
+            <li><Link href="/about">About</Link></li>
+            {owner && <li><Link href="/owner">Owner</Link></li>}
             <li>{member ? <Link href="/account">Account</Link> : <Link href="/sign-in">Sign in</Link>}</li>
             <li><Link href="/bag">Bag{count > 0 && <> ({count})<span className="vh"> {count === 1 ? 'piece' : 'pieces'}</span></>}</Link></li>
           </ul>
         </nav>
       </TopBar>
+      <PhoneTabs member={Boolean(member)} count={count} />
     </>
   );
 }

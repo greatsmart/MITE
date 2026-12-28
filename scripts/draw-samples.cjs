@@ -1,6 +1,7 @@
 // Draws the sample garments used until real photos are added.
 // Run: node scripts/draw-samples.cjs   (needs Playwright's Chromium)
 const { chromium } = require('playwright');
+const sharp = require('sharp');
 const fs = require('fs');
 const path = require('path');
 const out = path.join(__dirname, '..', 'public', 'samples');
@@ -112,7 +113,7 @@ const G = {
   }),
 };
 
-function svg(kind, hex, back, ground) {
+function svg(kind, hex, back) {
   const g = G[kind](back);
   const lum = [1, 3, 5].reduce((s, i) => s + parseInt(hex.slice(i, i + 2), 16), 0) / 765;
   const dark = mix(hex, '#05060c', lum > 0.6 ? 0.42 : 0.72), light = mix(hex, '#ffffff', lum > 0.6 ? 0.75 : 0.42);
@@ -124,12 +125,10 @@ function svg(kind, hex, back, ground) {
 <clipPath id="c">${sil}</clipPath>
 <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
 <filter id="mid" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
-<filter id="drop" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/></filter>
 <filter id="weave" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55 .8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1.6 0 -.62"/></filter>
 <linearGradient id="fall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
 <pattern id="rib" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="3.5" height="9" fill="${dark}" opacity=".55"/><rect x="5" width="2" height="9" fill="${light}" opacity=".3"/></pattern>
 </defs>
-${ground ? `<rect width="1000" height="1250" fill="${ground}"/><g filter="url(#drop)" opacity=".3" transform="translate(16 26)" fill="#1b1d2b">${sil}</g>` : ''}
 <g>
 ${g.parts.map((d) => p(d, `fill="${hex}" stroke="${seam}" stroke-width="2.2" stroke-linejoin="round"`)).join('')}
 <g clip-path="url(#c)">
@@ -163,17 +162,10 @@ const KIND = { hoodie: 'hoodie', tee: 'tee', jacket: 'jacket', trousers: 'trouse
     if (only && !slug.includes(only)) continue;
     const kind = KIND[slug.split('-').pop()];
     for (const back of [false, true]) {
-      await page.setContent(`<style>body{margin:0}svg{display:block}</style>${svg(kind, hex, back, '#dcdcda')}`);
-      await page.screenshot({ path: path.join(out, `${slug}${back ? '-back' : ''}.jpg`), type: 'jpeg', quality: 84 });
-    }
-  }
-  if (!only) {
-    // The home page picks the one that stands out against the current sky.
-    const sharp = require('sharp');
-    for (const [name, hex] of [['hero-indigo', '#2b3a67'], ['hero-chalk', '#e4e1d8']]) {
-      await page.setContent(`<style>body{margin:0;background:transparent}svg{display:block}</style>${svg('hoodie', hex, false, null)}`);
+      // Trimmed to the garment with no background, like a cut-out photo from the owner area.
+      await page.setContent(`<style>body{margin:0;background:transparent}svg{display:block}</style>${svg(kind, hex, back)}`);
       const png = await page.screenshot({ omitBackground: true });
-      await sharp(png).extract({ left: 110, top: 130, width: 980, height: 1170 }).webp({ quality: 82 }).toFile(path.join(out, `${name}.webp`));
+      await sharp(png).trim({ threshold: 1 }).webp({ quality: 84 }).toFile(path.join(out, `${slug}${back ? '-back' : ''}-cutout.webp`));
     }
   }
   await browser.close();

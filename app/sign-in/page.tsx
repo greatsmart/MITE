@@ -17,6 +17,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <div className="page narrow stack">
       <h1>Sign in or join</h1>
       <p>Members see every piece, choose sizes and place orders. It’s free.</p>
+      <p>Under 18? Ask a parent or guardian to join and order for you.</p>
       {problem && <p className="message error">Google sign-in didn’t finish. Try again.</p>}
       <SignIn
         next={next}

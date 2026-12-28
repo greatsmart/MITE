@@ -15,7 +15,7 @@ export async function Footer() {
           <a href={waLink(whatsapp)} style={{ textDecoration: 'underline', marginTop: 8 }}>Message us on WhatsApp</a>
         </div>
         <ul>
-          <li><Link href="/collection">Collection</Link></li>
+          <li><Link href="/collection">Shop</Link></li>
           <li><Link href="/about">About</Link></li>
           <li><Link href="/account">Your account</Link></li>
         </ul>

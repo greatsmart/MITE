@@ -12,12 +12,13 @@ Sign in with the owner account and open **Owner**:
 
 - **Orders**: mark each one paid, sent and delivered. Stock goes down when you mark an order paid, and comes back if you cancel a paid order. Customers can cancel their own order until you mark it paid.
 - **Pieces**: add pieces and photos, change prices and stock, and choose the 8 open to visitors.
+- **Fit room**: the home page mixes any top with any trousers or shorts. It looks best when the first photo of a piece is a cut-out: laid flat, background removed, saved as PNG. The site trims it and puts it on a block of colour picked in `lib/look.ts`. Ordinary photos show as cards.
 - **Delivery and store text**: delivery fees, the WhatsApp number, payment and return wording, and the notice bar.
 
 ### Before launch
 
 1. Replace the sample pieces, prices and delivery fees, then clear the notice bar.
-2. Replace the opening image (`public/samples/hero-*.webp`, used in `app/page.tsx`) and the link preview image (`public/og.jpg`).
+2. Replace the link preview image (`public/og.jpg`).
 3. Check the size guide in `components/SizeTable.tsx`. Its measurements are samples.
 4. Have the privacy and terms pages checked.
 5. Add your domain in Vercel and set `NEXT_PUBLIC_SITE_URL` to it.

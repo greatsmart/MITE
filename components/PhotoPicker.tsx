@@ -4,18 +4,43 @@ import { browserDb } from '@/lib/supabase-browser';
 
 const LONGEST = 2000;
 
-/** Shrinks a phone photo before upload, so pages stay fast and link previews work. */
-async function shrink(file: File): Promise<Blob> {
+/** Finds the garment in a photo with no background. Returns null for an ordinary photo. */
+function cutoutEdges(pen: CanvasRenderingContext2D, width: number, height: number) {
+  const { data } = pen.getImageData(0, 0, width, height);
+  const clear = (x: number, y: number) => data[(y * width + x) * 4 + 3] < 16;
+  if (![[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]].every(([x, y]) => clear(x, y))) return null;
+  let left = width, right = -1, top = height, bottom = -1;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (clear(x, y)) continue;
+    left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+  }
+  return right < 0 ? null : { left, top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+/** Shrinks a photo before upload, so pages stay fast. A cut-out keeps its clear background. */
+async function shrink(file: File): Promise<{ blob: Blob; cutout: boolean }> {
   const photo = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const scale = Math.min(1, LONGEST / Math.max(photo.width, photo.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(photo.width * scale);
   canvas.height = Math.round(photo.height * scale);
-  const pen = canvas.getContext('2d')!;
+  const pen = canvas.getContext('2d', { willReadFrequently: true })!;
+  const save = (from: HTMLCanvasElement, type: string) => new Promise<Blob>((done, fail) => from.toBlob((b) => (b ? done(b) : fail(new Error('No image'))), type, 0.86));
+  pen.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  const edges = file.type === 'image/jpeg' ? null : cutoutEdges(pen, canvas.width, canvas.height);
+  if (edges) {
+    const cut = document.createElement('canvas');
+    const fit = Math.min(1, 1500 / Math.max(edges.width, edges.height));
+    cut.width = Math.round(edges.width * fit);
+    cut.height = Math.round(edges.height * fit);
+    cut.getContext('2d')!.drawImage(canvas, edges.left, edges.top, edges.width, edges.height, 0, 0, cut.width, cut.height);
+    // Safari can't write WebP and hands back a PNG instead, which is fine too.
+    return { blob: await save(cut, 'image/webp'), cutout: true };
+  }
   pen.fillStyle = '#dcdcda';
   pen.fillRect(0, 0, canvas.width, canvas.height);
   pen.drawImage(photo, 0, 0, canvas.width, canvas.height);
-  return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('No image'))), 'image/jpeg', 0.86));
+  return { blob: await save(canvas, 'image/jpeg'), cutout: false };
 }
 
 export function PhotoPicker({ initial }: { initial: string[] }) {
@@ -29,8 +54,9 @@ export function PhotoPicker({ initial }: { initial: string[] }) {
     for (const [i, file] of [...files].entries()) {
       setStatus(`Uploading ${i + 1} of ${files.length}…`);
       try {
-        const path = `${crypto.randomUUID()}.jpg`;
-        const { error } = await bucket.upload(path, await shrink(file), { contentType: 'image/jpeg', cacheControl: '31536000' });
+        const { blob, cutout } = await shrink(file);
+        const path = `${crypto.randomUUID()}${cutout ? `-cutout.${blob.type === 'image/webp' ? 'webp' : 'png'}` : '.jpg'}`;
+        const { error } = await bucket.upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
         if (error) throw error;
         const url = bucket.getPublicUrl(path).data.publicUrl;
         setPhotos((p) => [...p, url]);
@@ -45,6 +71,7 @@ export function PhotoPicker({ initial }: { initial: string[] }) {
     <fieldset className="form" style={{ gap: 12 }}>
       <legend><strong>Photos</strong></legend>
       <p className="mute">Use upright photos, 4 by 5, in this order: front, back, detail, worn. The first is the main photo.</p>
+      <p className="mute">For the fit room, make the first photo a cut-out: the piece laid flat, with its background removed, saved as PNG. Ordinary photos work too, shown as cards.</p>
       {photos.length > 0 && (
         <ul className="owner-photos">
           {photos.map((src, i) => (

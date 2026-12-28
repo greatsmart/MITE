@@ -3,8 +3,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { AddToBag } from '@/components/AddToBag';
+import { ShareButton } from '@/components/ShareButton';
 import { SizeTable } from '@/components/SizeTable';
 import { naira } from '@/lib/format';
+import { groundStyle, isBottom, isTop } from '@/lib/look';
 import { getProduct, getSettings, getVariants, getZones } from '@/lib/shop';
 import { SITE_URL } from '@/lib/site';
 import { getMember } from '@/lib/supabase-server';
@@ -35,11 +37,11 @@ export default async function ProductPage({ params }: Props) {
     redirect(`/sign-in?next=${encodeURIComponent(`/collection/${slug}`)}`);
   }
   const [variants, zones, settings] = await Promise.all([member ? getVariants([product.id]) : [], getZones(), getSettings()]);
-  const bottoms = product.type === 'Trousers' || product.type === 'Shorts';
+  const bottoms = isBottom(product.type);
   const views = ['front', 'back', 'detail', 'worn'];
 
   return (
-    <article className="detail">
+    <article className="detail" style={groundStyle(product)}>
       <div className="gallery" tabIndex={0} role="group" aria-label={`Photos of the ${product.name}`}>
         {product.images.map((src, i) => (
           <Image key={src} src={src} alt={`${product.name} in ${product.colour.toLowerCase()}, ${views[i] ?? `photo ${i + 1}`}`}
@@ -52,6 +54,10 @@ export default async function ProductPage({ params }: Props) {
           <p className="detail-price">{naira(product.price)}</p>
           <p><span className="swatch" style={{ background: product.colour_hex }} />{product.colour}</p>
           <p>{product.description}</p>
+        </div>
+        <div className="line-foot" style={{ gap: 10, margin: 0 }}>
+          {(bottoms || isTop(product.type)) && product.images.length > 0 && <Link className="button plain small" href={`/?${bottoms ? 'bottom' : 'top'}=${product.slug}`}>Style it in the fit room</Link>}
+          <ShareButton className="button plain small" path={`/collection/${product.slug}`} text={`${product.name} by MITE ORIGINALS`} label="Share" />
         </div>
 
         {member ? (

@@ -28,6 +28,8 @@ export default async function Privacy() {
       </ul>
       <h2>Cookies</h2>
       <p>We use only the cookies the site needs: one keeps you signed in and one remembers your bag. There are no advertising or tracking cookies.</p>
+      <h2>Under 18s</h2>
+      <p>Accounts are for people aged 18 or older. If you’re a parent or guardian and think a child has joined, message us and we’ll delete the account.</p>
       <h2>Your choices</h2>
       <p>You can remove saved addresses in your account. You can also ask us for a copy of your information, to correct it, or to delete your account. We may need to keep records of past sales where the law requires it. <a href={waLink(whatsapp, 'Hello, I have a request about my information on the MITE ORIGINALS site.')}>Message us on WhatsApp</a> to ask.</p>
       <p>If you’re not happy with how we handle your information, you can complain to the Nigeria Data Protection Commission.</p>
