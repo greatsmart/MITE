@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JoinPanel } from '@/components/JoinPanel';
 import { Piece } from '@/components/Piece';
+import { navonOn } from '@/lib/navon';
 import { getMembersOnlyCount, getProducts, getVariants } from '@/lib/shop';
 import { getMember } from '@/lib/supabase-server';
 import { PRODUCT_TYPES } from '@/lib/types';
@@ -54,6 +55,7 @@ export default async function Collection({ searchParams }: { searchParams: Searc
         <h1 className="big">Shop</h1>
         <p role="status">{shown.length} {shown.length === 1 ? 'piece' : 'pieces'}</p>
       </div>
+      {navonOn() && <p><Link href="/navon">Not sure what to pick? Ask Navon</Link></p>}
       <h2 className="vh">Find a piece</h2>
       {chips}
       <details className="fold filters" open={Boolean(q || colour || size)}><summary>Search, size and colour</summary><div>

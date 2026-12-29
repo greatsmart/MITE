@@ -91,6 +91,13 @@ test('store rules', { skip: !service && 'needs a local Supabase' }, async (t) =>
     await says(order([item], {}), /BAD_ADDRESS/);
   });
 
+  await t.test('Navon answers members only, 20 questions a day', async () => {
+    await says(visitor.rpc('ask_navon'), /permission denied/);
+    const answers = (await Promise.all(Array.from({ length: 22 }, () => b.client.rpc('ask_navon')))).map((r) => r.data);
+    assert.deepEqual([answers.filter((x) => x === 'OK').length, answers.filter((x) => x === 'MINE').length], [20, 2]);
+    assert.equal((await a.client.rpc('ask_navon')).data, 'OK');
+  });
+
   await t.test('nobody becomes the owner without a code', async () => {
     assert.equal((await a.client.rpc('claim_owner', { p_code: 'guess' })).data, false);
     assert.equal((await a.client.rpc('is_owner')).data, false);

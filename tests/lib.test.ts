@@ -4,7 +4,9 @@ import { naira, safeNext, waPhone, kanoStamp } from '../lib/format.ts';
 import { skyAt, kanoSentence } from '../lib/sky.ts';
 import { orderMessage, waLink } from '../lib/whatsapp.ts';
 import { groundFor, isCutout } from '../lib/look.ts';
-import type { Order } from '../lib/types.ts';
+import { readTurns, shopFacts } from '../lib/navon-prompt.ts';
+import { saveExchange } from '../lib/navon-training.ts';
+import type { Order, Product, Variant } from '../lib/types.ts';
 
 test('sign-in only returns to pages on this site', () => {
   assert.equal(safeNext('/collection/own-pace-tee'), '/collection/own-pace-tee');
@@ -47,4 +49,38 @@ test('every piece stands out on its block of colour', () => {
       assert.notEqual(ground, colour_hex);
     }
   assert.ok(isCutout('/samples/quiet-shirt-cutout.webp') && isCutout('https://x.co/a-cutout.png') && !isCutout('/a.jpg') && !isCutout(undefined));
+});
+
+test('Navon only accepts a sensible chat', () => {
+  const you = (text: string) => ({ who: 'you', text }), navon = (text: string) => ({ who: 'navon', text });
+  assert.deepEqual(readTurns([navon('Hi'), you(' Which size? ')]), [you('Which size?')]);
+  assert.equal(readTurns(Array.from({ length: 40 }, (_, i) => (i % 2 ? navon('a') : you('q'))).concat(you('last')))!.length, 11);
+  for (const bad of [null, 'hi', [], [navon('Hi')], [you('')], [you('x'.repeat(601))], [{ who: 'system', text: 'x' }], [{ who: 'you', text: 5 }], [null]])
+    assert.equal(readTurns(bad), null);
+});
+
+test('Navon is told the shop’s own prices, sizes and stock', () => {
+  const facts = shopFacts({
+    products: [{ id: '1', slug: 'own-pace-tee', name: 'Own Pace tee', type: 'T-shirts', colour: 'Bone', price: 18000, description: 'Heavy cotton.', details: '', care: '' } as Product],
+    variants: [['S', 0], ['M', 2], ['L', 9]].map(([size, stock], i) => ({ id: String(i), product_id: '1', size, stock, position: i }) as Variant),
+    zones: [{ id: 'z', name: 'Kano', states: ['Kano'], fee: 1500, eta: '1 to 2 days', position: 0 }],
+    settings: { whatsapp: '1', notice: '', payment_note: 'Bank transfer.', returns_note: '7 days.' },
+  });
+  for (const part of ['own-pace-tee | Own Pace tee', '₦18,000', 'in stock: M (2 left), L |', 'Kano (Kano): ₦1,500, 1 to 2 days', 'Bank transfer.', '7 days.'])
+    assert.ok(facts.includes(part), part);
+});
+
+test('chats leave the site only when saving is on, without the account id', async (t) => {
+  const sent: { url: string; body: string }[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: URL, init: RequestInit) => { sent.push({ url: String(url), body: String(init.body) }); return new Response(null, { status: 204 }); });
+  const env = { NAVON_COLLECT_URL: 'https://store.example', NAVON_COLLECT_KEY: 'k'.repeat(40) };
+  Object.assign(process.env, env);
+  t.after(() => { for (const name of [...Object.keys(env), 'NAVON_LOG_TEXT']) delete process.env[name]; });
+  await saveExchange('member-1', 'q', 'a', 'm');
+  assert.equal(sent.length, 0);
+  process.env.NAVON_LOG_TEXT = 'true';
+  await saveExchange('member-1', 'q', 'a', 'm');
+  assert.equal(sent[0].url, 'https://store.example/navon/training');
+  assert.ok(!sent[0].body.includes('member-1'));
+  assert.match(JSON.parse(sent[0].body).person, /^[a-f0-9]{32}$/);
 });

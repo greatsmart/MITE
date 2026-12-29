@@ -19,7 +19,7 @@ Sign in with the owner account and open **Owner**:
 
 1. Replace the sample pieces, prices and delivery fees, then clear the notice bar.
 2. Replace the link preview image (`public/og.jpg`).
-3. Check the size guide in `components/SizeTable.tsx`. Its measurements are samples.
+3. Check the size guide in `lib/sizes.ts`. Its measurements are samples.
 4. Have the privacy and terms pages checked.
 5. Add your domain in Vercel and set `NEXT_PUBLIC_SITE_URL` to it.
 6. Turn on order emails and email codes (below).
@@ -43,6 +43,15 @@ Accounts made before the switch never proved they own their email address.
 ### Google sign-in
 
 Turn on Google under Authentication, then Providers, in Supabase. Add `https://<your domain>/auth/callback` to the redirect URLs, then set `NEXT_PUBLIC_GOOGLE_SIGN_IN` to `on` in Vercel.
+
+### Navon, the shop helper
+
+Navon answers members' questions about pieces, sizes, stock and delivery at `/navon`. It reads the shop through the member's own session, and it can't see orders. To turn it on:
+
+1. Apply `supabase/migrations/20261229010000_navon.sql`. It limits questions to 20 a day for each member and 300 for the shop.
+2. Set `ANTHROPIC_API_KEY` in Vercel and redeploy. Set a monthly spending limit on the key as well. `AI_MODEL` picks a different Claude model. The default, Claude Opus 5.6, needs 30-day data retention on the Anthropic account.
+
+With `NAVON_LOG_TEXT` set to `true`, chats go to the owner's private training store, for members who leave the switch on. When you delete a member's account, delete their chats there too.
 
 ### A new owner code
 

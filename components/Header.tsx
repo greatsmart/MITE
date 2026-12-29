@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getMember, isOwner } from '@/lib/supabase-server';
+import { navonOn } from '@/lib/navon';
 import { getSettings } from '@/lib/shop';
 import { skyAt } from '@/lib/sky';
 import { readBag } from '@/lib/bag';
@@ -21,6 +22,7 @@ export async function Header() {
           <ul>
             <li><Link href="/collection">Shop</Link></li>
             <li><Link href="/about">About</Link></li>
+            {navonOn() && <li><Link href="/navon">Ask Navon</Link></li>}
             {owner && <li><Link href="/owner">Owner</Link></li>}
             <li>{member ? <Link href="/account">Account</Link> : <Link href="/sign-in">Sign in</Link>}</li>
             <li><Link href="/bag">Bag{count > 0 && <> ({count})<span className="vh"> {count === 1 ? 'piece' : 'pieces'}</span></>}</Link></li>

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { trainingOn } from '@/lib/navon-training';
+import { navonOn } from '@/lib/navon';
 import { getSettings } from '@/lib/shop';
 import { waLink } from '@/lib/whatsapp';
 
@@ -24,8 +26,16 @@ export default async function Privacy() {
         <li>Supabase stores the site’s data, in Ireland.</li>
         <li>Vercel runs the website.</li>
         <li>WhatsApp carries your order message and our chat, under its own privacy policy.</li>
+        {navonOn() && <li>Anthropic, an AI company in the United States, receives what you write to Navon so that it can answer.</li>}
         <li>Whoever delivers your order gets your name, phone number and address.</li>
       </ul>
+      {navonOn() && <>
+        <h2 id="navon">Navon, our AI shop helper</h2>
+        <p>Navon sees what you write to it and the shop’s own information. It can’t see your orders, addresses or bag. We count how many questions you ask in a day.</p>
+        {trainingOn() ? (
+          <p>If you leave “Keep this chat to train Navon” on, we keep your questions and Navon’s answers for up to a year, with those of our owner’s other projects, to train and improve Navon. A code stands in for your account. We remove phone numbers, email addresses and amounts that we recognise, but other words stay as you wrote them. Turn the switch off and nothing from that point is kept. Message us to have earlier chats deleted. A copy already used for training can’t be taken back.</p>
+        ) : <p>We don’t keep the chat.</p>}
+      </>}
       <h2>Cookies</h2>
       <p>We use only the cookies the site needs: one keeps you signed in and one remembers your bag. There are no advertising or tracking cookies.</p>
       <h2>Under 18s</h2>

@@ -7,6 +7,7 @@ import { ShareButton } from '@/components/ShareButton';
 import { SizeTable } from '@/components/SizeTable';
 import { naira } from '@/lib/format';
 import { groundStyle, isBottom, isTop } from '@/lib/look';
+import { navonOn } from '@/lib/navon';
 import { getProduct, getSettings, getVariants, getZones } from '@/lib/shop';
 import { SITE_URL } from '@/lib/site';
 import { getMember } from '@/lib/supabase-server';
@@ -57,6 +58,7 @@ export default async function ProductPage({ params }: Props) {
         </div>
         <div className="line-foot" style={{ gap: 10, margin: 0 }}>
           {(bottoms || isTop(product.type)) && product.images.length > 0 && <Link className="button plain small" href={`/?${bottoms ? 'bottom' : 'top'}=${product.slug}`}>Style it in the fit room</Link>}
+          {navonOn() && <Link className="button plain small" href={`/navon?piece=${product.slug}`}>Ask Navon</Link>}
           <ShareButton className="button plain small" path={`/collection/${product.slug}`} text={`${product.name} by MITE ORIGINALS`} label="Share" />
         </div>
 

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SizeTable } from '@/components/SizeTable';
 import { naira } from '@/lib/format';
+import { navonOn } from '@/lib/navon';
 import { getSettings, getZones } from '@/lib/shop';
 import { waLink } from '@/lib/whatsapp';
 
@@ -11,6 +13,7 @@ export default async function Help() {
   return (
     <div className="page prose stack">
       <h1>Help</h1>
+      {navonOn() && <p><Link href="/navon">Ask Navon</Link>, our AI shop helper, about pieces, sizes and delivery.</p>}
       <h2 id="delivery">Delivery</h2>
       <p>We deliver across Nigeria for a flat fee by area.</p>
       <div className="table-wrap"><table>

@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { navonOn } from '@/lib/navon';
 import { getSettings } from '@/lib/shop';
 import { waLink } from '@/lib/whatsapp';
 
@@ -20,6 +21,7 @@ export async function Footer() {
           <li><Link href="/account">Your account</Link></li>
         </ul>
         <ul>
+          {navonOn() && <li><Link href="/navon">Ask Navon</Link></li>}
           <li><Link href="/help#delivery">Delivery</Link></li>
           <li><Link href="/help#returns">Exchanges and returns</Link></li>
           <li><Link href="/help#sizes">Size guide</Link></li>
