@@ -29,7 +29,7 @@ export async function Header() {
           </ul>
         </nav>
       </TopBar>
-      <PhoneTabs member={Boolean(member)} count={count} />
+      <PhoneTabs member={Boolean(member)} count={count} navon={navonOn()} />
     </>
   );
 }

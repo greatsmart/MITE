@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { JoinPanel } from '@/components/JoinPanel';
 import { FitRoom, type FitPiece } from '@/components/FitRoom';
 import { KanoTime } from '@/components/KanoTime';
+import { NavonPanel } from '@/components/NavonPanel';
 import { Piece } from '@/components/Piece';
 import { isBottom, isTop, lightness } from '@/lib/look';
+import { navonOn } from '@/lib/navon';
 import { getMembersOnlyCount, getProducts } from '@/lib/shop';
 import { kanoSentence, skyAt } from '@/lib/sky';
 import { getMember } from '@/lib/supabase-server';
@@ -56,10 +58,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       </section>
 
       {member ? (
-        <div className="section" style={{ paddingTop: 32 }}><Link className="button" href="/collection">See the full collection</Link></div>
+        <div className="section" style={{ paddingBlock: 32 }}><Link className="button" href="/collection">See the full collection</Link></div>
       ) : (
         <JoinPanel count={count} />
       )}
+
+      {navonOn() && <NavonPanel />}
 
       <section className="section story" aria-labelledby="story">
         <h2 id="story" className="vh">About the label</h2>

@@ -5,11 +5,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { askNavon } from '@/app/navon/actions';
 import type { NavonPiece } from '@/lib/navon';
 import { naira } from '@/lib/format';
+import { STARTERS } from '@/lib/navon-starters';
+import { waLink } from '@/lib/whatsapp';
 
 type Line = { who: 'you' | 'navon'; text: string; pieces?: NavonPiece[] };
-const STARTERS = ['Put together an outfit for a hot day', 'Which size should I take?', 'How much is delivery to Lagos?'];
 
-export function Navon({ draft, training }: { draft: string; training: boolean }) {
+export function Navon({ draft, training, whatsapp }: { draft: string; training: boolean; whatsapp: string }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [text, setText] = useState(draft);
   const [keep, setKeep] = useState(true);
@@ -52,7 +53,12 @@ export function Navon({ draft, training }: { draft: string; training: boolean })
         {busy && <li data-who="navon"><p>Navon is thinking…</p></li>}
       </ol>
       <form className="form" onSubmit={submit}>
-        {error && <p className="message error" role="alert">{error}</p>}
+        {error && (
+          <div className="message stack">
+            <p role="alert">{error}</p>
+            <a className="button small" href={waLink(whatsapp, `Hello MITE ORIGINALS, I have a question: ${text.trim()}`)}>Send it on WhatsApp</a>
+          </div>
+        )}
         <div className="field"><label htmlFor="ask">Your question</label>
           <textarea id="ask" rows={2} maxLength={600} required value={text} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); void ask(text); } }} />

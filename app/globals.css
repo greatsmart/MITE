@@ -115,7 +115,7 @@ h3 { font-size: var(--text); font-weight: 650; line-height: 1.35; }
   .top nav { display: none; }
   .top-chat { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
   .phone-tabs { display: block; position: fixed; inset: auto 0 0; z-index: 10; background: var(--ink); color: var(--cotton); padding-bottom: env(safe-area-inset-bottom); }
-  .phone-tabs ul { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .phone-tabs ul { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .phone-tabs a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; height: 62px; font-size: 0.8125rem; font-weight: 600; text-decoration: none; color: #b9b9b6; }
   .phone-tabs a[aria-current] { color: var(--gold); }
   .phone-tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
@@ -343,6 +343,13 @@ a.row:hover strong { text-decoration: underline; }
 .stock-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
 
 /* Navon, the shop helper */
+.navon-panel { background: #2b35d8; color: #fff; padding: clamp(48px, 8vw, 120px) var(--gutter); display: grid; gap: 24px; justify-items: start; }
+.navon-panel h2 { font-size: clamp(2.6rem, 9vw, 8rem); font-weight: 850; letter-spacing: -0.05em; line-height: 0.88; }
+.navon-panel p { font-size: var(--large); line-height: 1.4; max-width: 38ch; }
+.navon-panel ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.navon-panel li a { display: block; padding: 13px 18px; background: #fff; color: var(--ink); border-radius: 18px 18px 18px 4px; font-weight: 600; text-decoration: none; }
+.navon-panel li a:hover { background: var(--gold); }
+.navon-panel :focus-visible { outline-color: #fff; }
 .navon { max-width: 860px; display: grid; gap: 24px; }
 .navon-lines { display: grid; gap: 12px; }
 .navon-lines > li { justify-self: start; max-width: min(100%, 60ch); }

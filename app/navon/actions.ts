@@ -30,7 +30,7 @@ export async function askNavon(raw: unknown, keep: boolean): Promise<Said> {
     if (keep === true) after(() => saveExchange(member.id, turns.at(-1)!.text, said.text, model));
     return said;
   } catch (e) {
-    console.error('Navon', (e as Error).name, (e as { status?: number }).status ?? (e as Error).message.slice(0, 80));
-    return { error: 'Navon couldn’t answer that. Try again in a moment, or message us on WhatsApp.' };
+    console.error('Navon', (e as Error).name, (e as { status?: number }).status ?? '', (e as Error).message.slice(0, 200));
+    return { error: 'Navon can’t answer right now. Send us your question on WhatsApp and we’ll reply there.' };
   }
 }
