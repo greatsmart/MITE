@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { JoinPanel } from '@/components/JoinPanel';
 import { FitRoom, type FitPiece } from '@/components/FitRoom';
 import { KanoTime } from '@/components/KanoTime';
+import { MoonTeePanel } from '@/components/moon-tee/MoonTeePanel';
 import { NavonPanel } from '@/components/NavonPanel';
 import { Piece } from '@/components/Piece';
 import { isBottom, isTop, lightness } from '@/lib/look';
@@ -56,6 +57,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           {preview.map((p) => <Piece key={p.id} product={p} sizes="(min-width: 800px) 50vw, 100vw" />)}
         </ul>
       </section>
+
+      <MoonTeePanel />
 
       {member ? (
         <div className="section" style={{ paddingBlock: 32 }}><Link className="button" href="/collection">See the full collection</Link></div>
