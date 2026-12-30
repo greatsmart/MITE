@@ -436,6 +436,18 @@ a.row:hover strong { text-decoration: underline; }
 .prose h2 { font-size: 1.5rem; font-stretch: 112%; margin-top: 2em; }
 .prose { max-width: 68ch; }
 
+/* The logo draws itself on every load */
+.opening { position: fixed; inset: 0; z-index: 100; display: grid; align-content: center; justify-items: center; gap: clamp(20px, 3.4vh, 34px); background: var(--ink); color: var(--gold); cursor: pointer; animation: opening-out 0.4s ease 2.3s both; }
+.opening svg { width: min(64vw, 46svh, 380px); height: auto; }
+.opening p { display: flex; gap: 0.32em; font-size: clamp(1.5rem, 8.4vw, 2.9rem); font-weight: 850; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1; }
+.opening p > span { display: flex; }
+.opening p > span > span { animation: opening-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d) both; }
+.opening-line { stroke-dasharray: 1 1; animation: opening-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0s) both; }
+@keyframes opening-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes opening-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes opening-out { to { opacity: 0; visibility: hidden; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .opening { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Mona_Sans } from 'next/font/google';
 import { Header } from '@/components/Header';
+import { Opening } from '@/components/Opening';
 import { Footer } from '@/components/Footer';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
@@ -22,6 +23,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-NG" className={mona.variable}>
       <body>
+        <Opening />
         <a className="skip" href="#main">Skip to content</a>
         <Header />
         <main id="main">{children}</main>
