@@ -466,9 +466,8 @@ a.row:hover strong { text-decoration: underline; }
 .design table :is(th, td) { padding-inline: 0 10px; }
 .button.ghost { background: none; border-color: currentColor; color: #fff; }
 .button.ghost:hover { background: #fff; color: var(--ink); }
-.pack { display: grid; gap: 36px clamp(16px, 2.4vw, 36px); }
+.pack { display: grid; gap: clamp(36px, 5vw, 72px); max-width: 1200px; }
 .pack img { width: 100%; border: 1px solid var(--line); margin-bottom: 14px; }
-@media (min-width: 800px) { .pack { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1000px) {
   .design { grid-template-columns: 11fr 9fr; }
   .design > img { width: calc(100% + var(--gutter)); margin-right: 0; }

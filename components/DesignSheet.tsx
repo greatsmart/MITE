@@ -14,10 +14,7 @@ export function DesignSheet({ design, title, first, children }: { design: Design
         <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <Table caption={`${name} sizes in centimetres`} heads={heads} rows={rows} />
         <p className="mute">{note} Sizes may change after the first sample.</p>
-        <div className="line-foot" style={{ gap: 12 }}>
-          {children}
-          <a className="button plain" href={`/designs/${slug}-sheet.jpg`} download>Download the sheet</a>
-        </div>
+        {children && <div className="line-foot" style={{ gap: 12 }}>{children}</div>}
       </div>
     </article>
   );
