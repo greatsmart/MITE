@@ -13,4 +13,4 @@ The 3D tee on `/moon-tee`, made from Smart's sketch. It is a real pattern: chang
 
 `FlatTee.tsx` repeats the pattern numbers for the drawing on the page, so change both together. `still.webp` and `og.jpg` are screenshots of the finished page, so take them again if the look changes.
 
-Needs Python 3.13 with `bpy numpy scipy matplotlib pillow`, Node with `playwright @fontsource-variable/mona-sans @gltf-transform/core @gltf-transform/cli meshoptimizer`.
+Needs Python 3.13 with `bpy numpy scipy matplotlib pillow`, Node with `playwright @fontsource-variable/mona-sans @fontsource-variable/bodoni-moda @gltf-transform/core @gltf-transform/cli meshoptimizer`.
