@@ -12,7 +12,7 @@ export function MoonTeePanel() {
       </div>
       <div className="tee-panel-art">
         <div className="tee-moon" />
-        <Image src="/moon-tee/still.webp" alt="Boxy black tee with a beige front panel that carries the MITE ORIGINALS badge and a quote about the moon" width={1400} height={1120} sizes="(min-width: 800px) 55vw, 115vw" />
+        <Image src="/moon-tee/still-2.webp" alt="Boxy black tee with a beige front panel that carries the MITE ORIGINALS badge and a quote about the moon" width={1400} height={1120} sizes="(min-width: 800px) 55vw, 115vw" />
       </div>
     </section>
   );

@@ -8,7 +8,7 @@ import { waLink } from '@/lib/whatsapp';
 const description = 'Turn the moon tee around in 3D: a boxy black tee in 260 GSM cotton with a beige front panel and a knitted collar.';
 export const metadata: Metadata = {
   title: 'Moon tee', description, alternates: { canonical: '/moon-tee' },
-  openGraph: { title: 'Moon tee', description, url: '/moon-tee', images: [{ url: '/moon-tee/og.jpg', width: 1200, height: 630 }] },
+  openGraph: { title: 'Moon tee', description, url: '/moon-tee', images: [{ url: '/moon-tee/og-2.jpg', width: 1200, height: 630 }] },
 };
 
 const MADE = [
