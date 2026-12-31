@@ -1,6 +1,6 @@
 import { BOTTOMS, TOPS } from '@/lib/sizes';
 
-function Table({ caption, heads, rows }: { caption: string; heads: string[]; rows: string[][] }) {
+export function Table({ caption, heads, rows }: { caption: string; heads: string[]; rows: string[][] }) {
   return (
     <div className="table-wrap">
       <table>

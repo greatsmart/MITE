@@ -21,6 +21,7 @@ export async function Header() {
         <nav aria-label="Main">
           <ul>
             <li><Link href="/collection">Shop</Link></li>
+            <li><Link href="/designs">Designs</Link></li>
             <li><Link href="/about">About</Link></li>
             {navonOn() && <li><Link href="/navon">Ask Navon</Link></li>}
             {owner && <li><Link href="/owner">Owner</Link></li>}

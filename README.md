@@ -14,7 +14,8 @@ Sign in with the owner account and open **Owner**:
 - **Pieces**: add pieces and photos, change prices and stock, and choose the 8 open to visitors.
 - **Fit room**: the home page mixes any top with any trousers or shorts. It looks best when the first photo of a piece is a cut-out: laid flat, background removed, saved as PNG. The site trims it and puts it on a block of colour picked in `lib/look.ts`. Ordinary photos show as cards.
 - **Delivery and store text**: delivery fees, the WhatsApp number, payment and return wording, and the notice bar.
-- **Moon tee**: `/moon-tee` shows a design in the works in 3D. Its words are in `app/moon-tee/page.tsx`, and the pattern that makes the model is in `garments/moon-tee/`.
+- **Designs**: `/designs` shows the pieces in the works. Their names, fabrics and sizes are in `lib/designs.ts`; leave a fabric or GSM out and the site hides that line. The photos and sheets are in `public/designs/`.
+- **The Moon Tee**: `/moon-tee` shows one of them in 3D, with its size guide and tech pack. Its words are in `app/moon-tee/page.tsx`, and the pattern that makes the model is in `garments/moon-tee/`.
 
 ### Before launch
 

@@ -42,24 +42,17 @@ export async function startTee(canvas: HTMLCanvasElement, calm: boolean, onView:
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   scene.environment = studio(renderer);
   scene.environmentIntensity = 0.62;
   const camera = new THREE.PerspectiveCamera(24, 1, 1, 80);
 
-  // The lights travel with the camera, as if the tee were on a turntable.
+  // The lights travel with the camera, as if the tee were on a turntable. The soft shading in the folds is baked
+  // into the model: live shadows added almost nothing and could switch on and off while the tee turned.
   const rig = new THREE.Group();
   const key = new THREE.DirectionalLight(0xfff4e4, 2.5);
   key.position.set(-7, 8, 9);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  key.shadow.radius = 5;
-  key.shadow.normalBias = 0.05;
-  key.shadow.bias = -0.0006;
-  Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 4, far: 26 });
   const rim = new THREE.DirectionalLight(0xbfd0ff, 2.2);
   rim.position.set(8, 4, -7);
   rig.add(key, key.target, rim, rim.target);
@@ -100,11 +93,11 @@ export async function startTee(canvas: HTMLCanvasElement, calm: boolean, onView:
   };
 
   const tee = new THREE.Group();
+  let thread: ReturnType<typeof sew> | undefined;
   for (const child of [...gltf.scene.children]) {
     const mesh = child as THREE.Mesh;
-    if (mesh.name === 'thread') { tee.add(sew(mesh)); continue; }
+    if (mesh.name === 'thread') { tee.add(thread = sew(mesh)); continue; }
     mesh.material = materials[mesh.name];
-    mesh.castShadow = mesh.receiveShadow = mesh.name !== 'neckprint';
     tee.add(mesh);
   }
   scene.add(tee);
@@ -151,19 +144,31 @@ export async function startTee(canvas: HTMLCanvasElement, calm: boolean, onView:
   controls.addEventListener('start', () => { move = null; if (current) { current = null; onView(null); } });
   controls.addEventListener('change', () => wake());
 
+  /**
+   * From far away a stitch is thinner than a pixel and flickers as the tee turns. There the stitches drawn on
+   * the panel do the work, and the 3D ones fade in as the camera comes close.
+   */
+  const paint = () => {
+    if (thread) {
+      const near = 1 - THREE.MathUtils.smoothstep(camera.position.distanceTo(controls.target), 12, 17);
+      thread.visible = near > 0;
+      thread.material.opacity = near;
+    }
+    renderer.render(scene, camera);
+  };
+
   // Draws only while something moves
   let frame = 0, idle = 0, seen = true;
-  const full = () => Math.min(window.devicePixelRatio, 2);
-  let sharp = full(), last = 0, slow = 0; // slower phones get fewer pixels, not a slower tee
+  // Slower devices get fewer pixels, not a slower tee. The sharpness only ever goes down, so it never jumps back and forth.
+  let sharp = Math.min(Math.max(window.devicePixelRatio, 1.5), 2), last = 0, slow = 0;
   const draw = (t: number) => {
     frame = 0;
     const gap = t - last;
     last = t;
     if (gap < 1000) slow = gap > 34 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 6 && sharp > 0.75) {
+    if (slow > 6 && sharp > 1) {
       slow = 0;
-      sharp = Math.max(0.75, sharp * 0.7);
-      if (sharp < 1.2 && key.shadow.mapSize.x > 1024) { key.shadow.mapSize.set(1024, 1024); key.shadow.map?.dispose(); key.shadow.map = null; }
+      sharp = Math.max(1, sharp * 0.75);
     }
     if (renderer.getPixelRatio() !== sharp) renderer.setPixelRatio(sharp);
     if (move) {
@@ -175,10 +180,8 @@ export async function startTee(canvas: HTMLCanvasElement, calm: boolean, onView:
     const yaw = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
     rig.rotation.y = yaw;
     scene.environmentRotation.y = yaw;
-    renderer.render(scene, camera);
-    if (frame || !seen) return;
-    if (idle++ < 15) frame = requestAnimationFrame(draw);
-    else if (sharp < full()) { renderer.setPixelRatio(full()); renderer.render(scene, camera); } // at rest, every pixel counts
+    paint();
+    if (!frame && seen && idle++ < 15) frame = requestAnimationFrame(draw);
   };
   function wake() { idle = 0; if (!frame && seen) frame = requestAnimationFrame(draw); }
 
@@ -196,6 +199,7 @@ export async function startTee(canvas: HTMLCanvasElement, calm: boolean, onView:
     controls.minDistance = 5;
     controls.maxDistance = whole * 1.15;
     if (current) { move = null; place(shotFor(current)); }
+    paint(); // a new size empties the canvas, so fill it before the browser shows it
     wake();
   };
   fit();
@@ -203,7 +207,6 @@ export async function startTee(canvas: HTMLCanvasElement, calm: boolean, onView:
   size.observe(canvas);
   const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); });
   watch.observe(canvas);
-  if (!calm) { const end = shotFor('front'); place({ ...end, yaw: end.yaw - 75 }); go(end, 1700); }
 
   return {
     show(view, instantly) { current = view; if (instantly) { move = null; place(shotFor(view)); wake(); } else go(shotFor(view)); },
@@ -228,7 +231,7 @@ function sew(lines: THREE.Object3D) {
   const { position, normal } = (lines as THREE.LineSegments).geometry.attributes;
   lines.updateMatrixWorld(true);
   const count = position.count / 2;
-  const stitches = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0065, 1, 2, 6), new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 0.55 }), count);
+  const stitches = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0065, 1, 2, 6), new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 0.55, transparent: true }), count);
   const a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(), m = new THREE.Matrix4();
   for (let i = 0; i < count; i++) {
     a.fromBufferAttribute(position, i * 2).applyMatrix4(lines.matrixWorld);
@@ -242,6 +245,5 @@ function sew(lines: THREE.Object3D) {
     stitches.setMatrixAt(i, m);
   }
   stitches.frustumCulled = false;
-  stitches.receiveShadow = true;
   return stitches;
 }

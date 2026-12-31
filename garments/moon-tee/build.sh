@@ -8,7 +8,7 @@ $py 2-finish.py
 $py 3-export.py
 node prints.cjs
 $py knit.py
-npx gltf-transform quantize tee.glb q.glb --quantize-position 15 --quantize-normal 10 --quantize-texcoord 14 --quantize-color 8
+npx gltf-transform quantize tee.glb q.glb --quantize-position 16 --quantization-volume scene --quantize-normal 10 --quantize-texcoord 14 --quantize-color 8
 node compress.mjs "$out/moon-tee.glb"
 $py - "$out" <<'P'
 import sys

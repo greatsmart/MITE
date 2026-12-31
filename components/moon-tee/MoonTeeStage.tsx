@@ -34,10 +34,10 @@ export function MoonTeeStage() {
   return (
     <div className="tee-stage" data-state={state}>
       <div className="tee-moon" aria-hidden="true" />
-      <Image className="tee-still" src="/moon-tee/still-2.webp" alt="" width={1400} height={1120} priority sizes="(min-width: 800px) 70vw, 130vw" />
+      <Image className="tee-still" src="/moon-tee/still-3.webp" alt="" width={1400} height={1120} priority sizes="(min-width: 800px) 70vw, 130vw" />
       <canvas
         ref={canvas} tabIndex={state === 'ready' ? 0 : -1} onKeyDown={keys} role="img"
-        aria-label="3D model of the moon tee. Drag to turn it, or use the left and right arrow keys."
+        aria-label="3D model of The Moon Tee. Drag to turn it, or use the left and right arrow keys."
       />
       <div className="tee-bar">
         <p aria-live="polite">

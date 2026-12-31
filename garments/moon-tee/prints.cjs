@@ -14,6 +14,11 @@ const font=`@font-face{font-family:M;src:url(data:font/woff2;base64,${f});font-w
  .q{position:absolute;left:0;width:2040px;top:985px;text-align:center;font:italic 640 172px/160px I;font-variation-settings:'opsz' 18;letter-spacing:.002em}
  .b{position:absolute;left:750px;top:330px;width:540px;height:540px;border-radius:50%;overflow:hidden;filter:none}</style>
  <svg class=b viewBox="0 0 1254 1254" id=bd><image href="data:image/jpeg;base64,${logo}" width=1254 height=1254 /></svg><div class=q>${L.map(l=>`<div>${l}</div>`).join('')}</div>`);
+ // The stitches of the panel, where 2-finish.py puts them. Seen from far away the page shows these and hides the 3D ones, which would flicker.
+ const X=x=>(x+17)*60,Y=y=>(59.5-y)*60,D=[];
+ for(const o of [.28,.62]){for(let y=.2;y<59.5-o-.35;y+=.34)for(const s of [-1,1])D.push([s*(17-o),y,s*(17-o),y+.25]);for(let x=-17+o+.1;x<17-o-.35;x+=.34)D.push([x,59.5-o,x+.25,59.5-o])}
+ for(const h of [1.7,2.05])for(let x=-30.8;x<17;x+=.34)if(x>-17)D.push([x,h,x+.25,h]);
+ await p.evaluate(d=>document.body.insertAdjacentHTML('beforeend',`<svg width=2040 height=3630 style="position:absolute;left:0;top:0"><path d="${d}" stroke="#141316" stroke-width="8" stroke-linecap="round" fill="none"/></svg>`),D.map(([a,b,c,e])=>`M${X(a)} ${Y(b)}L${X(c)} ${Y(e)}`).join(''));
  await p.evaluate(()=>document.fonts.ready);
  console.log(await p.evaluate(()=>[...document.querySelectorAll('.q div')].map(d=>{const r=document.createRange();r.selectNodeContents(d);return Math.round(r.getBoundingClientRect().width/6)/10})));
  await p.screenshot({path:'panel.png'});

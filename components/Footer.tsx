@@ -17,6 +17,7 @@ export async function Footer() {
         </div>
         <ul>
           <li><Link href="/collection">Shop</Link></li>
+          <li><Link href="/designs">Designs in the works</Link></li>
           <li><Link href="/about">About</Link></li>
           <li><Link href="/account">Your account</Link></li>
         </ul>
