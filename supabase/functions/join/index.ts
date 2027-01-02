@@ -1,6 +1,7 @@
 // Creates a customer account that can sign in straight away.
 // The store has no email sender yet, so a confirmation email can't be required.
 // Once codes by email are on (see README), the site stops calling this.
+import { isLeaked } from './leaked.ts';
 
 const headers = {
   'Access-Control-Allow-Origin': '*',
@@ -38,8 +39,12 @@ Deno.serve(async (req) => {
   const password = String(body?.password ?? '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return reply(400, { error: 'EMAIL' });
   if (password.length < 8 || password.length > 72) return reply(400, { error: 'PASSWORD' });
+  // Nothing is kept about someone who isn't old enough to join.
+  if (body?.adult !== true) return reply(400, { error: 'AGE' });
+  if (await isLeaked(password, email)) return reply(400, { error: 'LEAKED' });
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
+  // The first x-forwarded-for entry can be made up by the sender; Cloudflare sets its own header.
+  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
   const limit = await admin('/rest/v1/rpc/join_allowed', { p_ip_hash: await hash(ip) });
   if (!limit.ok) {
     console.error('join_allowed', limit.status, await limit.text());
@@ -52,6 +57,8 @@ Deno.serve(async (req) => {
     const problem = await created.json().catch(() => ({}));
     if (problem.error_code === 'email_exists') return reply(409, { error: 'EXISTS' });
     if (problem.error_code === 'weak_password') return reply(400, { error: 'PASSWORD' });
+    const taken = await admin('/rest/v1/rpc/email_taken', { p_email: email });
+    if (taken.ok && (await taken.json()) === true) return reply(409, { error: 'EXISTS' });
     console.error('create user', created.status, problem.error_code, problem.msg);
     return reply(500, { error: 'FAILED' });
   }

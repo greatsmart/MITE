@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { trainingOn } from '@/lib/navon-training';
 import { navonOn } from '@/lib/navon';
 import { getSettings } from '@/lib/shop';
@@ -18,6 +19,7 @@ export default async function Privacy() {
         <li>Your orders: the pieces, the prices, your name, phone number, delivery address and any note you add.</li>
         <li>Addresses you choose to save.</li>
         <li>A scrambled form of your internet address for up to a day when you create an account, to stop mass sign-ups.</li>
+        <li>If you join or change your password, we ask Have I Been Pwned whether the password has leaked before. It gets only the first 5 letters of a scrambled copy, and can’t work out your password.</li>
       </ul>
       <h2>Why we use it</h2>
       <p>To run your account, take and deliver your orders, answer you, and keep records of sales. We don’t sell your information or use it for advertising.</p>
@@ -41,7 +43,7 @@ export default async function Privacy() {
       <h2>Under 18s</h2>
       <p>Accounts are for people aged 18 or older. If you’re a parent or guardian and think a child has joined, message us and we’ll delete the account.</p>
       <h2>Your choices</h2>
-      <p>You can remove saved addresses in your account. You can also ask us for a copy of your information, to correct it, or to delete your account. We may need to keep records of past sales where the law requires it. <a href={waLink(whatsapp, 'Hello, I have a request about my information on the MITE ORIGINALS site.')}>Message us on WhatsApp</a> to ask.</p>
+      <p>You can remove saved addresses and delete your account yourself, on <Link href="/account">your account page</Link>. Deleting removes your email, password and addresses at once. Past orders stay in our sales records with the pieces, prices, dates and state, but without your name, phone number, street or note. Our WhatsApp chat isn’t part of this site, so ask us there to delete it. You can also ask for a copy of your information, or to correct it. <a href={waLink(whatsapp, 'Hello, I have a request about my information on the MITE ORIGINALS site.')}>Message us on WhatsApp</a> to ask.</p>
       <p>If you’re not happy with how we handle your information, you can complain to the Nigeria Data Protection Commission.</p>
     </div>
   );

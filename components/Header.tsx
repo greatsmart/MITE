@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getMember, isOwner } from '@/lib/supabase-server';
+import { getMember, getOwnerDoor } from '@/lib/supabase-server';
 import { navonOn } from '@/lib/navon';
 import { getSettings } from '@/lib/shop';
 import { skyAt } from '@/lib/sky';
@@ -10,7 +10,7 @@ import { PhoneTabs } from './PhoneTabs';
 import { TopBar } from './TopBar';
 
 export async function Header() {
-  const [member, owner, settings, bag] = await Promise.all([getMember(), isOwner(), getSettings(), readBag()]);
+  const [member, owner, settings, bag] = await Promise.all([getMember(), getOwnerDoor(), getSettings(), readBag()]);
   const count = member ? Object.values(bag).reduce((sum, n) => sum + n, 0) : 0;
   return (
     <>

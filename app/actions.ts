@@ -52,6 +52,7 @@ export async function placeOrder(_: Result, form: FormData): Promise<Result> {
     p_address: { full_name: text('full_name'), phone: text('phone'), state: text('state'), city: text('city'), street: text('street'), landmark: text('landmark') },
     p_note: text('note'),
     p_save: form.get('save') === 'on',
+    p_request: text('request') || null,
   });
   if (error) {
     if (!PROBLEMS[error.message]) console.error('place_order', error.message);
@@ -82,8 +83,8 @@ export async function removeAddress(form: FormData) {
   revalidatePath('/account');
 }
 
-export async function signOut() {
-  await (await db()).auth.signOut({ scope: 'local' });
+export async function signOut(form?: FormData) {
+  await (await db()).auth.signOut({ scope: form?.get('everywhere') ? 'global' : 'local' });
   await writeBag({});
   redirect('/');
 }

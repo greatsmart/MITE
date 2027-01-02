@@ -22,7 +22,7 @@ export function SignIn({ next, codes, google, helpHref }: { next: string; codes:
     const address = email.trim().toLowerCase();
     setBusy(true);
     setError('');
-    const problem = await run(mode, address, password, String(form.get('code') ?? '').trim()).catch(() => FAILED);
+    const problem = await run(mode, address, password, String(form.get('code') ?? '').trim(), form.get('adult') === 'on').catch(() => FAILED);
     if (problem === null) return done();
     setBusy(false);
     if (problem === 'SENT') change('enter-code');
@@ -30,7 +30,7 @@ export function SignIn({ next, codes, google, helpHref }: { next: string; codes:
   }
 
   /** Returns null when signed in, 'SENT' when a code is on its way, or what went wrong. */
-  async function run(how: Mode, address: string, password: string, code: string): Promise<string | null> {
+  async function run(how: Mode, address: string, password: string, code: string, adult: boolean): Promise<string | null> {
     const { auth } = browserDb();
     if (how === 'code') {
       const { error } = await auth.signInWithOtp({ email: address });
@@ -44,13 +44,15 @@ export function SignIn({ next, codes, google, helpHref }: { next: string; codes:
       const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
-        body: JSON.stringify({ email: address, password }),
+        body: JSON.stringify({ email: address, password, adult }),
       });
       if (!res.ok) {
         const { error } = await res.json().catch(() => ({ error: '' }));
         if (error === 'EXISTS') return 'There’s already an account with that email. Choose “Sign in” instead.';
         if (error === 'EMAIL') return 'Check the email address.';
         if (error === 'PASSWORD') return 'Use a password of 8 to 72 characters that isn’t easy to guess.';
+        if (error === 'LEAKED') return 'That password is one that thieves already try. Choose another, such as three words that don’t go together.';
+        if (error === 'AGE') return 'You need to be 18 or older to join. Ask a parent or guardian to join and order for you.';
         if (error === 'TOO_MANY') return 'Too many new accounts from this connection. Try again in an hour.';
         return FAILED;
       }
@@ -96,6 +98,7 @@ export function SignIn({ next, codes, google, helpHref }: { next: string; codes:
             {mode === 'join' && <small>At least 8 characters.</small>}
           </div>
         )}
+        {mode === 'join' && <label className="check"><input type="checkbox" name="adult" required /><span>I’m 18 or older</span></label>}
         {error && <p className="message error" role="alert">{error}</p>}
         <button className="button wide" disabled={busy}>{busy ? 'One moment…' : label}</button>
         {mode === 'join' && <p className="mute">By joining you agree to our <Link href="/terms">terms</Link> and <Link href="/privacy">privacy notice</Link>.</p>}

@@ -15,6 +15,7 @@ export default async function Checkout() {
     <div className="page">
       <h1>Where should we deliver?</h1>
       <CheckoutForm
+        request={crypto.randomUUID()}
         zones={zones}
         addresses={addresses}
         paymentNote={settings.payment_note}

@@ -2,17 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { removeAddress, signOut } from '@/app/actions';
+import { AccountSafety } from '@/components/AccountSafety';
 import { Status } from '@/components/OrderParts';
 import { kanoDate, naira } from '@/lib/format';
 import { getAddresses, getMyOrders } from '@/lib/shop';
-import { getMember, isOwner } from '@/lib/supabase-server';
+import { trainingOn } from '@/lib/navon-training';
+import { getMember, getOwnerDoor } from '@/lib/supabase-server';
 
 export const metadata: Metadata = { title: 'Your account', robots: { index: false } };
 
 export default async function Account() {
   const member = await getMember();
   if (!member) redirect('/sign-in?next=/account');
-  const [orders, addresses, owner] = await Promise.all([getMyOrders(member.id), getAddresses(), isOwner()]);
+  const [orders, addresses, owner] = await Promise.all([getMyOrders(member.id), getAddresses(), getOwnerDoor()]);
   return (
     <div className="page">
       <h1>Your account</h1>
@@ -53,6 +55,10 @@ export default async function Account() {
           )}
         </section>
       </div>
+      <section className="stack" style={{ marginTop: 56 }}>
+        <h2 className="sub">Sign-in and safety</h2>
+        <AccountSafety email={member.email} owner={Boolean(owner)} passwords={process.env.NEXT_PUBLIC_EMAIL_CODES !== 'on'} keptChats={trainingOn()} />
+      </section>
     </div>
   );
 }

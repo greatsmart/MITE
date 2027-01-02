@@ -20,7 +20,7 @@ export default async function Terms() {
       <p>{settings.returns_note} See <Link href="/help">Help</Link> for delivery areas and fees. Nothing here takes away rights you have under Nigerian law.</p>
       <h2>Your account</h2>
       <p>You need to be 18 or older to have an account. If you’re younger, ask a parent or guardian to join and order for you.</p>
-      <p>Keep your sign-in details to yourself. We may close accounts used for fraud or fake orders.</p>
+      <p>One account for each person. Keep your sign-in details to yourself. We may close accounts used for fraud or fake orders.</p>
     </div>
   );
 }

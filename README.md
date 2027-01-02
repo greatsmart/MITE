@@ -8,7 +8,8 @@ Built with Next.js and Supabase, hosted on Vercel. Every push to `main` goes liv
 
 ## Run the store
 
-Sign in with the owner account and open **Owner**:
+Sign in with the owner account and open **Owner**. The first time, the site helps you link an authenticator app; after that it asks for the app's six digits at each sign-in. `READINESS.md` lists what the store still needs.
+
 
 - **Orders**: mark each one paid, sent and delivered. Stock goes down when you mark an order paid, and comes back if you cancel a paid order. Customers can cancel their own order until you mark it paid.
 - **Pieces**: add pieces and photos, change prices and stock, and choose the 8 open to visitors.
@@ -55,6 +56,18 @@ Navon answers members' questions about pieces, sizes, stock and delivery at `/na
 
 With `NAVON_LOG_TEXT` set to `true`, chats go to the owner's private training store, for members who leave the switch on. When you delete a member's account, delete their chats there too.
 
+### An owner lost their phone
+
+Put the setup key they wrote down into an authenticator app on the new phone. Without the key, and once you're sure who is asking, run this in the Supabase SQL editor. The site then asks them to set up a new app.
+
+```sql
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'OWNER-EMAIL');
+```
+
+### Backups
+
+`scripts/backup.sh` saves people, orders and pieces to one private file, and says how to restore it.
+
 ### A new owner code
 
 Run this in the Supabase SQL editor with a long random code. The code works once, at `/owner/setup`, and expires after 30 days.
@@ -77,7 +90,7 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests. Add `SUPABASE_SERVICE_ROLE_KEY` from `supabase start` to also test the database rules |
+| `npm test` | Unit tests. Add `SUPABASE_SERVICE_ROLE_KEY` from `supabase start` to also test the database rules and run the attacks |
 | `npm run typecheck` | Checks types |
 | `node scripts/draw-samples.cjs` | Redraws the sample garments |
 

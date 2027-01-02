@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation';
 import { ActionForm } from '@/components/ActionForm';
-import { getMember, isOwner } from '@/lib/supabase-server';
+import { getMember, getOwnerDoor } from '@/lib/supabase-server';
 import { claimOwner } from '../actions';
 
 export default async function Setup() {
   const member = await getMember();
   if (!member) redirect('/sign-in?next=/owner/setup');
-  if (await isOwner()) redirect('/owner');
+  if (await getOwnerDoor()) redirect('/owner');
   return (
     <div className="narrow stack">
       <h1>Open the owner area</h1>

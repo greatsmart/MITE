@@ -6,6 +6,7 @@ import { orderMessage, waLink } from '../lib/whatsapp.ts';
 import { groundFor, isCutout } from '../lib/look.ts';
 import { readTurns, shopFacts } from '../lib/navon-prompt.ts';
 import { saveExchange } from '../lib/navon-training.ts';
+import { isLeaked } from '../supabase/functions/join/leaked.ts';
 import type { Order, Product, Variant } from '../lib/types.ts';
 
 test('sign-in only returns to pages on this site', () => {
@@ -83,4 +84,25 @@ test('chats leave the site only when saving is on, without the account id', asyn
   assert.equal(sent[0].url, 'https://store.example/navon/training');
   assert.ok(!sent[0].body.includes('member-1'));
   assert.match(JSON.parse(sent[0].body).person, /^[a-f0-9]{32}$/);
+});
+
+test('passwords that thieves already try are refused', async (t) => {
+  // The leaked list as the real service sends it: endings of scrambled passwords, with made-up padding at 0.
+  let asked = '';
+  const answer = t.mock.method(globalThis, 'fetch', async (to: string) => {
+    asked = to;
+    return new Response('0018A45C4D1DEF81644B54AB7F969B88D65:3\r\nC6008F9CAB4083784CBD1874F76618D2A97:0\r\n6CDEBDE28B9C4ECF4B2C4EE3F1E0E0F0F0F:1');
+  });
+  const { createHash } = await import('node:crypto');
+  const mark = (p: string) => createHash('sha1').update(p).digest('hex').toUpperCase();
+  for (const easy of ['Password123', '12345678', 'aaaaaaaa', 'MiteOriginals2027', 'Buyer@example.com']) assert.equal(await isLeaked(easy, 'buyer@example.com'), true, easy);
+  assert.equal(asked, '', 'an easy password is never sent anywhere');
+  assert.equal(await isLeaked('lantern goat harbour'), false);
+  assert.equal(asked, `https://api.pwnedpasswords.com/range/${mark('lantern goat harbour').slice(0, 5)}`);
+  answer.mock.mockImplementation(async () => new Response(`${mark('lantern goat harbour').slice(5)}:12\r\n`));
+  assert.equal(await isLeaked('lantern goat harbour'), true);
+  answer.mock.mockImplementation(async () => new Response(`${mark('lantern goat harbour').slice(5)}:0\r\n`));
+  assert.equal(await isLeaked('lantern goat harbour'), false);
+  answer.mock.mockImplementation(async () => { throw new Error('down'); });
+  assert.equal(await isLeaked('lantern goat harbour'), false);
 });

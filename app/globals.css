@@ -472,3 +472,6 @@ a.row:hover strong { text-decoration: underline; }
   .design { grid-template-columns: 11fr 9fr; }
   .design > img { width: calc(100% + var(--gutter)); margin-right: 0; }
 }
+
+/* Steps that have to be done in order */
+.steps-plain { list-style: decimal; padding-left: 1.4em; display: grid; gap: 14px; }

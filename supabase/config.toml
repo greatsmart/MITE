@@ -16,3 +16,8 @@ enable_confirmations = true
 
 [functions.join]
 verify_jwt = false
+
+# Owners need a six-digit code from an authenticator app.
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

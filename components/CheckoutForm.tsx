@@ -5,6 +5,8 @@ import { naira } from '@/lib/format';
 import type { Address, Zone } from '@/lib/types';
 
 interface Props {
+  /** Names this form, so sending it twice makes one order. */
+  request: string;
   zones: Zone[];
   addresses: Address[];
   paymentNote: string;
@@ -12,7 +14,7 @@ interface Props {
 }
 const EMPTY = { full_name: '', phone: '', state: '', city: '', street: '', landmark: '' };
 
-export function CheckoutForm({ zones, addresses, paymentNote, items }: Props) {
+export function CheckoutForm({ request, zones, addresses, paymentNote, items }: Props) {
   const [state, action, pending] = useActionState(placeOrder, null);
   const [saved, setSaved] = useState(addresses[0]?.id ?? '');
   const [to, setTo] = useState<Omit<Address, 'id'>>(addresses[0] ?? EMPTY);
@@ -26,6 +28,7 @@ export function CheckoutForm({ zones, addresses, paymentNote, items }: Props) {
 
   return (
     <form action={action} className="split">
+      <input type="hidden" name="request" value={request} />
       <div className="form">
         {addresses.length > 0 && (
           <fieldset className="choices">
